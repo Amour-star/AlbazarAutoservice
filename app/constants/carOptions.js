@@ -24,6 +24,13 @@ export const BRANDS = [
   "Volvo",
 ];
 
-export const FUEL_TYPES = ["benzine", "diesel", "hybrid", "gas", "electric"];
+export const FUEL_TYPES = [
+  "Benzine",
+  "Diesel",
+  "Hybride",
+  "LPG",
+  "Elektrisch",
+  "Aardgas (CNG)",
+];
 
-export const TRANSMISSIONS = ["Automatik", "Manual"];
+export const TRANSMISSIONS = ["Automaat", "Handgeschakeld"];

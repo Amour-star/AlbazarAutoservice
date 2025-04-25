@@ -92,6 +92,7 @@ export default function HomeSection() {
         <h1 className="text-3xl font-bold mb-4">{title}</h1>
         <div className="w-40 h-1 bg-yellow-400 mx-auto mb-6" />
         <p className="text-lg mb-4">{preview}</p>
+        
         <button
           onClick={() => setModalOpen(true)}
           className="bg-yellow-400 text-black px-6 py-2 rounded hover:bg-yellow-500 transition"

@@ -3,17 +3,11 @@
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { LanguageProvider } from "./context/LanguageContext";
 
 export default function RootLayout({ children }) {
   const pathname = usePathname();
-  const [showNavbar, setShowNavbar] = useState(true);
-
-  useEffect(() => {
-    // Hide navbar only for admin pages
-    setShowNavbar(!pathname.startsWith("/admin"));
-  }, [pathname]);
+  const showNavbar = !pathname.startsWith("/admin");
 
   return (
     <html lang="en">
@@ -21,7 +15,7 @@ export default function RootLayout({ children }) {
         <LanguageProvider>
           {showNavbar && <Navbar />}
 
-          <main className={showNavbar ? "pt-16" : ""}> {children}</main>
+          <main className={showNavbar ? "pt-16" : ""}>{children}</main>
         </LanguageProvider>
       </body>
     </html>

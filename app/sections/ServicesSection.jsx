@@ -1,12 +1,14 @@
 "use client";
+import { useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import servicesData from "../constants/servicesData";
-import { CheckCircle } from "lucide-react";
-import { motion } from "framer-motion";
+import { CheckCircle, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function ServicesSection() {
   const { language } = useLanguage();
   const services = servicesData[language];
+  const [selectedService, setSelectedService] = useState(null);
 
   const sectionTitle = {
     en: "Our Services",
@@ -45,11 +47,52 @@ export default function ServicesSection() {
                 </span>
                 <CheckCircle className="text-yellow-400 w-5 h-5" />
               </h3>
-              <p className="text-sm text-gray-300">{service.description}</p>
+              <p className="text-sm text-gray-300">
+                {service.description}
+                {service.fullDescription && (
+                  <button
+                    onClick={() => setSelectedService(service)}
+                    className="ml-2 text-yellow-400 underline cursor-pointer"
+                  >
+                    {service.readMoreText}
+                  </button>
+                )}
+              </p>
             </div>
           ))}
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {selectedService && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center px-4 py-10"
+          >
+            <motion.div
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.8 }}
+              className="bg-zinc-800 rounded-lg shadow-xl max-w-xl w-full p-6 relative"
+            >
+              <button
+                onClick={() => setSelectedService(null)}
+                className="absolute top-3 right-3 text-gray-400 hover:text-white"
+              >
+                <X className="w-6 h-6" />
+              </button>
+              <h3 className="text-2xl font-bold mb-4 text-yellow-400">
+                {selectedService.title}
+              </h3>
+              <p className="text-gray-200 whitespace-pre-line">
+                {selectedService.fullDescription}
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -151,7 +151,7 @@ export default function ContactSection() {
             />
           </a>
           <a
-            href="https://www.tiktok.com/@albazar.auto?_t=ZN-8vL2aZlN7LD&_r=1"
+            href="https://www.tiktok.com/@albazar.auto?_t=ZN-8vq4wGs2InW&_r=1"
             target="_blank"
             rel="noopener noreferrer"
           >

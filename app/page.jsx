@@ -21,11 +21,31 @@ export default function HomePage() {
   return (
     <div className="scroll-smooth">
       <Navbar activeId={activeId} />
-      <HomeSection />
-      <ServicesSection />
-      <AutosSection />
-      <AboutSection />
-      <ContactSection />
+      <div className="relative z-10 mb-0">
+        <HomeSection />
+      </div>
+
+      {/* RDW Erkend Logo Full-Width Section with No Extra Space */}
+      <div className="relative z-10 w-full bg-[#0f0f0f] py-0 m-0 flex items-center justify-center">
+        <img
+          src="/images/Logo-RDW480.png.webp"
+          alt="RDW Erkend"
+          className="w-full max-w-5xl h-auto object-contain"
+        />
+      </div>
+
+      <div className="relative z-10 mt-0">
+        <ServicesSection />
+      </div>
+      <div className="relative z-10">
+        <AutosSection />
+      </div>
+      <div className="relative z-10">
+        <AboutSection />
+      </div>
+      <div className="relative z-10">
+        <ContactSection />
+      </div>
       <BackToTopButton />
     </div>
   );

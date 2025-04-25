@@ -11,6 +11,14 @@ const servicesData = {
         "We handle the entire import/export process including RDW documents and international transport – fast and hassle-free.",
     },
     {
+      title: "Export Service & Documentation",
+      description:
+        "At Garage Albazar, we handle complete export documentation for cars and commercial vehicles quickly and hassle-free.",
+      fullDescription:
+        "At Garage Albazar, we handle complete export documentation for cars and commercial vehicles quickly and hassle-free. Our export service is available for both individuals and dealers.\n\nWhat we arrange for you:\n\t•\tRelease Certificate\n\t•\tExport License Plates (yellow or white plates)\n\t•\tTemporary Insurance & Green Card\n\t•\tCOC Documents",
+      readMoreText: "Read more",
+    },
+    {
       title: "All Types of Repairs",
       description:
         "From engine diagnostics to brakes and electronics — our expert mechanics are ready for any issue.",
@@ -123,6 +131,14 @@ const servicesData = {
         "Wij regelen het volledige import/exportproces inclusief RDW-documenten en internationaal transport – snel en zorgeloos.",
     },
     {
+      title: "Exportservice & Documenten",
+      description:
+        "Bij Garage Albazar regelen wij complete exportpapieren voor auto’s en bedrijfswagens, snel en zonder gedoe.",
+      fullDescription:
+        "Bij Garage Albazar regelen wij complete exportpapieren voor auto’s en bedrijfswagens, snel en zonder gedoe. Onze exportservice is beschikbaar voor zowel particulieren als handelaren.\n\nWat wij voor je regelen:\n\t•\tVrijwaringsbewijs\n\t•\tExportkentekenplaten (gele of witte platen)\n\t•\tTijdelijke verzekering & groene kaart\n\t•\tCOC Papieren",
+      readMoreText: "Lees meer",
+    },
+    {
       title: "Alle soorten reparaties",
       description:
         "Van motordiagnose tot remmen en elektronica — onze experts lossen elk probleem op.",
@@ -232,6 +248,14 @@ const servicesData = {
       title: "خدمات التصدير والاستيراد",
       description:
         "نقوم بكافة إجراءات التصدير والاستيراد، بما في ذلك وثائق RDW والنقل الدولي بسرعة وبدون عناء.",
+    },
+    {
+      title: "خدمة التصدير والمستندات",
+      description:
+        "في كراج البازار نقوم بتوفير جميع أوراق التصدير المطلوبة للسيارات والمركبات التجارية بسرعة ودون عناء.",
+      fullDescription:
+        "في كراج البازار نقوم بتوفير جميع أوراق التصدير المطلوبة للسيارات والمركبات التجارية بسرعة ودون عناء. خدمة التصدير لدينا متاحة للأفراد والتجار.\n\nما نقدمه لك:\n\t•\tشهادة إخلاء المسؤولية\n\t•\tلوحات ترخيص التصدير (صفراء أو بيضاء)\n\t•\tتأمين مؤقت وبطاقة خضراء\n\t•\tأوراق شهادة المطابقة الأوروبية (COC)",
+      readMoreText: "اقرأ المزيد",
     },
     {
       title: "جميع أنواع الإصلاحات",
