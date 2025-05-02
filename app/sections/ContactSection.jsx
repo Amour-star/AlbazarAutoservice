@@ -155,7 +155,7 @@ export default function ContactSection() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="/icons/tiktok.svg" alt="TikTok" className="w-7 h-7" />
+            <img src="/icons/tiktok-1.svg" alt="TikTok" className="w-7 h-7" />
           </a>
           <a
             href="https://wa.me/31642478920"
