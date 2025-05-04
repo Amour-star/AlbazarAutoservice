@@ -58,6 +58,26 @@ export default function ServicesSection() {
                   </button>
                 )}
               </p>
+
+              {service.details && (
+                <ul className="mt-3 text-sm text-gray-300 list-disc list-inside space-y-1">
+                  {service.details.map((detail, detailIdx) => (
+                    <li key={detailIdx}>{detail}</li>
+                  ))}
+                </ul>
+              )}
+
+              {service.additionalInfo && (
+                <p className="mt-2 text-sm font-medium text-gray-200">
+                  {service.additionalInfo}
+                </p>
+              )}
+
+              {service.contactInfo && (
+                <p className="mt-2 text-sm text-yellow-400">
+                  {service.contactInfo}
+                </p>
+              )}
             </div>
           ))}
         </div>

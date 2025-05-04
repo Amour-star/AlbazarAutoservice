@@ -19,6 +19,14 @@ const servicesData = {
       readMoreText: "Read more",
     },
     {
+      title: "Car Transport",
+      description:
+        "We provide reliable car transportation and fast roadside assistance across the Netherlands and Europe, available 24/7.",
+      fullDescription:
+        "Car Transport:\n\nWe offer reliable and safe vehicle transportation services throughout the Netherlands and Europe. Whether it's a damaged vehicle, a classic car, or a vehicle without plates, we ensure professional handling from start to finish.\n\nOur advantages:\n- Quick availability\n- For both private and business customers\n- Competitive rates\n\nRoadside Assistance:\n\nCar troubles never come at a convenient time. That's why we're available 24/7 to assist you with:\n- Starting problems\n- Dead battery\n- Flat tire\n- Stuck vehicle (e.g., in mud or snow)\n\nWe quickly arrive on-site to help you get back on the road.\n\nContact us for immediate assistance or a quote.",
+      readMoreText: "Read more",
+    },
+    {
       title: "All Types of Repairs",
       description:
         "From engine diagnostics to brakes and electronics — our expert mechanics are ready for any issue.",
@@ -135,7 +143,15 @@ const servicesData = {
       description:
         "Bij Garage Albazar regelen wij complete exportpapieren voor auto’s en bedrijfswagens, snel en zonder gedoe.",
       fullDescription:
-        "Bij Garage Albazar regelen wij complete exportpapieren voor auto’s en bedrijfswagens, snel en zonder gedoe. Onze exportservice is beschikbaar voor zowel particulieren als handelaren.\n\nWat wij voor je regelen:\n\t•\tVrijwaringsbewijs\n\t•\tExportkentekenplaten (gele of witte platen)\n\t•\tTijdelijke verzekering & groene kaart\n\t•\tCOC Papieren",
+        "Wij bieden betrouwbare en veilige autotransportdiensten door heel Nederland en Europa. Of het nu gaat om een schadeauto, een oldtimer, of een voertuig zonder kenteken – wij zorgen voor vakkundig vervoer van A tot Z.\n\nOnze voordelen:\n- Snel beschikbaar\n- Zowel particulier als zakelijk\n- Scherpe tarieven\n\nPechhulp / Hulp bij autopech:\n\nAutopech komt altijd ongelegen. Daarom staan wij 24/7 klaar om je te helpen bij:\n- Startproblemen\n- Lege accu\n- Lekke band\n- Vastzittende auto (bijv. in modder of sneeuw)\n\nWij komen snel ter plaatse om je weer op weg te helpen!\n\nNeem contact met ons op voor directe hulp of een offerte.",
+      readMoreText: "Lees meer",
+    },
+    {
+      title: "Autotransport",
+      description:
+        "Wij bieden betrouwbare autotransportdiensten en snelle hulp bij pech in heel Nederland en Europa, 24/7 bereikbaar.",
+      fullDescription:
+        "Autotransport:\n\nWij bieden betrouwbare en veilige autotransportdiensten door heel Nederland en Europa. Of het nu gaat om een schadeauto, een oldtimer, of een voertuig zonder kenteken – wij zorgen voor vakkundig vervoer van A tot Z.\n\nOnze voordelen:\n- Snel beschikbaar\n- Zowel particulier als zakelijk\n- Scherpe tarieven\n\nPechhulp / Hulp bij autopech:\n\nAutopech komt altijd ongelegen. Daarom staan wij 24/7 klaar om je te helpen bij:\n- Startproblemen\n- Lege accu\n- Lekke band\n- Vastzittende auto (bijv. in modder of sneeuw)\n\nWij komen snel ter plaatse om je weer op weg te helpen!\n\nNeem contact met ons op voor directe hulp of een offerte.",
       readMoreText: "Lees meer",
     },
     {
@@ -255,6 +271,14 @@ const servicesData = {
         "في كراج البازار نقوم بتوفير جميع أوراق التصدير المطلوبة للسيارات والمركبات التجارية بسرعة ودون عناء.",
       fullDescription:
         "في كراج البازار نقوم بتوفير جميع أوراق التصدير المطلوبة للسيارات والمركبات التجارية بسرعة ودون عناء. خدمة التصدير لدينا متاحة للأفراد والتجار.\n\nما نقدمه لك:\n\t•\tشهادة إخلاء المسؤولية\n\t•\tلوحات ترخيص التصدير (صفراء أو بيضاء)\n\t•\tتأمين مؤقت وبطاقة خضراء\n\t•\tأوراق شهادة المطابقة الأوروبية (COC)",
+      readMoreText: "اقرأ المزيد",
+    },
+    {
+      title: "نقل السيارات",
+      description:
+        "نوفر خدمات موثوقة لنقل السيارات والمساعدة الفورية عند أعطال الطريق في هولندا وأوروبا، مع خدمة على مدار الساعة.",
+      fullDescription:
+        "نقل السيارات:\n\nنقدم خدمات موثوقة وآمنة لنقل السيارات في جميع أنحاء هولندا وأوروبا. سواء كانت سيارة متضررة، سيارة كلاسيكية (قديمة)، أو مركبة بدون لوحات، فإننا نضمن لك نقلًا احترافيًا من الألف إلى الياء.\n\nمميزات خدمتنا:\n- سرعة في الاستجابة\n- للأفراد والشركات\n- أسعار تنافسية\n\nالمساعدة على الطريق:\n\nأعطال السيارات تأتي دائمًا في أوقات غير مناسبة. لهذا السبب نحن متواجدون على مدار الساعة لمساعدتك في حالات:\n- مشاكل التشغيل\n- البطارية الفارغة\n- الإطار المثقوب\n- السيارة العالقة (مثلًا في الوحل أو الثلج)\n\nنصل إليك بسرعة لنساعدك على مواصلة رحلتك بأمان.\n\nتواصل معنا للمساعدة الفورية أو لطلب عرض سعر.",
       readMoreText: "اقرأ المزيد",
     },
     {
