@@ -37,9 +37,14 @@ export default function ServicesSection() {
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service, index) => (
-            <div
+            <motion.div
               key={index}
-              className="bg-zinc-900 p-6 rounded-lg shadow-md hover:shadow-lg transition"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+              transition={{ duration: 0.45, delay: (index % 3) * 0.08 }}
+              whileHover={{ y: -4 }}
+              className="bg-zinc-900 p-6 rounded-lg shadow-md hover:shadow-xl hover:shadow-yellow-500/5 border border-transparent hover:border-yellow-500/20 transition-colors"
             >
               <h3 className="text-xl font-semibold mb-2 flex items-center justify-between">
                 <span className={`${language === "ar" ? "ml-2" : "mr-2"}`}>
@@ -52,7 +57,7 @@ export default function ServicesSection() {
                 {service.fullDescription && (
                   <button
                     onClick={() => setSelectedService(service)}
-                    className="ml-2 text-yellow-400 underline cursor-pointer"
+                    className="ml-2 py-1 text-yellow-400 underline cursor-pointer"
                   >
                     {service.readMoreText}
                   </button>
@@ -78,7 +83,7 @@ export default function ServicesSection() {
                   {service.contactInfo}
                 </p>
               )}
-            </div>
+            </motion.div>
           ))}
         </div>
       </motion.div>
@@ -89,17 +94,20 @@ export default function ServicesSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center px-4 py-10"
+            onClick={() => setSelectedService(null)}
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4 py-10"
           >
             <motion.div
               initial={{ scale: 0.8 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.8 }}
-              className="bg-zinc-800 rounded-lg shadow-xl max-w-xl w-full p-6 relative"
+              onClick={(e) => e.stopPropagation()}
+              className="bg-zinc-800 rounded-xl shadow-xl max-w-xl w-full max-h-[85dvh] overflow-y-auto p-6 pt-10 relative"
             >
               <button
                 onClick={() => setSelectedService(null)}
-                className="absolute top-3 right-3 text-gray-400 hover:text-white"
+                aria-label="Sluiten"
+                className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center text-gray-400 hover:text-white"
               >
                 <X className="w-6 h-6" />
               </button>

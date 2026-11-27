@@ -81,7 +81,7 @@ export default function AboutSection() {
         <p className="text-lg mb-4">{preview}</p>
         <button
           onClick={() => setModalOpen(true)}
-          className="bg-yellow-400 text-black px-6 py-2 rounded hover:bg-yellow-500 transition"
+          className="bg-yellow-400 text-black px-6 py-3 rounded font-semibold hover:bg-yellow-500 active:scale-95 transition"
         >
           {button}
         </button>
@@ -89,20 +89,22 @@ export default function AboutSection() {
 
       <Modal
         isOpen={modalOpen}
+        closeTimeoutMS={200}
+        bodyOpenClassName="overflow-hidden"
         onRequestClose={() => setModalOpen(false)}
-        className="max-w-3xl bg-white dark:bg-zinc-900 p-6 rounded shadow-lg mx-auto my-20 relative text-black dark:text-white"
-        overlayClassName="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+        className="w-[calc(100%-2rem)] max-w-3xl bg-white dark:bg-zinc-900 p-6 pt-12 rounded-xl shadow-lg mx-auto my-6 relative outline-none text-black dark:text-white"
+        overlayClassName="fixed inset-0 bg-black/75 flex items-center justify-center z-50"
       >
         <button
           onClick={() => setModalOpen(false)}
           className={`absolute top-4 ${
             language === "ar" ? "left-4" : "right-4"
-          } text-2xl text-gray-600 hover:text-gray-800 dark:text-white`}
+          } text-2xl h-11 w-11 flex items-center justify-center text-gray-600 hover:text-gray-800 dark:text-white`}
           title={close}
         >
           ✕
         </button>
-        <div className="whitespace-pre-wrap text-sm max-h-[75vh] overflow-y-auto">
+        <div className="whitespace-pre-wrap text-base sm:text-sm max-h-[70dvh] overflow-y-auto">
           {full}
         </div>
       </Modal>

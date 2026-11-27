@@ -4,26 +4,26 @@ import { motion } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
 
 export default function ContactSection() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [sending, setSending] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const res = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, message }),
-    });
-    if (res.ok) {
+    if (sending) return;
+    setSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error("request failed");
       toast.success("Bericht succesvol verzonden!");
-      setName("");
-      setEmail("");
-      setMessage("");
-    } else {
+      setForm({ name: "", email: "", message: "" });
+    } catch {
       toast.error("Er ging iets mis. Probeer opnieuw.");
+    } finally {
+      setSending(false);
     }
   };
 
@@ -60,30 +60,36 @@ export default function ContactSection() {
           <input
             type="text"
             placeholder="Naam"
-            className="w-full px-4 py-2 rounded bg-[#1a1a1a]/80 border border-yellow-400 text-white placeholder-white"
+            className="w-full px-4 py-2 rounded bg-[#1a1a1a]/80 border border-yellow-400 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-400"
             value={form.name}
+            required
+            autoComplete="name"
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
           <input
             type="email"
             placeholder="E-mail"
-            className="w-full px-4 py-2 rounded bg-[#1a1a1a]/80 border border-yellow-400 text-white placeholder-white"
+            className="w-full px-4 py-2 rounded bg-[#1a1a1a]/80 border border-yellow-400 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-400"
             value={form.email}
+            required
+            autoComplete="email"
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
           <textarea
             placeholder="Bericht"
-            className="w-full px-4 py-2 rounded bg-[#1a1a1a]/80 border border-yellow-400 text-white placeholder-white"
+            className="w-full px-4 py-2 rounded bg-[#1a1a1a]/80 border border-yellow-400 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-400"
             rows={5}
             value={form.message}
+            required
             onChange={(e) => setForm({ ...form, message: e.target.value })}
           />
           <div className="flex justify-center">
             <button
               type="submit"
-              className="bg-yellow-600 dark:bg-yellow-400 text-white dark:text-black px-6 py-2 rounded hover:bg-yellow-500 dark:hover:bg-yellow-300 transition"
+              disabled={sending}
+              className="w-full sm:w-auto bg-yellow-400 text-black px-8 py-3 rounded font-semibold hover:bg-yellow-300 active:scale-95 disabled:opacity-60 transition"
             >
-              Verstuur
+              {sending ? "Versturen..." : "Verstuur"}
             </button>
           </div>
         </form>
@@ -94,8 +100,8 @@ export default function ContactSection() {
 
           <p
             onClick={() => {
-              navigator.clipboard.writeText("Hazeldonk 6297, 4836LG Breda");
-              alert("Adres gekopieerd naar klembord!");
+              navigator.clipboard?.writeText("Hazeldonk 6297, 4836LG Breda");
+              toast.success("Adres gekopieerd!");
             }}
             className="text-center font-bold cursor-pointer hover:text-yellow-300 transition"
           >
@@ -105,13 +111,13 @@ export default function ContactSection() {
             <strong>Openingstijden:</strong> Ma – Zo: 10:00 – 18:00
           </p>
           <p className="mt-6 text-center text-sm text-white">
-            <a href="tel:+31642478920" className="block">
+            <a href="tel:+31642478920" className="block py-2">
               +31 6 42478920
             </a>
-            <a href="tel:+31684430030" className="block">
+            <a href="tel:+31684430030" className="block py-2">
               +31 6 84430030
             </a>
-            <a href="tel:+31645060805" className="block">
+            <a href="tel:+31645060805" className="block py-2">
               +31 6 45060805
             </a>
           </p>
@@ -127,7 +133,7 @@ export default function ContactSection() {
         </div>
 
         {/* Social Icons */}
-        <div className="flex justify-center flex-wrap gap-6 mt-8 text-yellow-100 text-2xl">
+        <div className="flex justify-center flex-wrap gap-1 mt-8 text-yellow-100 text-2xl [&>a]:p-2.5 [&>a]:transition [&>a:hover]:scale-110 [&>a:active]:scale-90">
           <a
             href="https://facebook.com"
             target="_blank"
@@ -136,7 +142,7 @@ export default function ContactSection() {
             <img
               src="/icons/facebook-svgrepo-com.svg"
               alt="Facebook"
-              className="w-7 h-7"
+              className="w-8 h-8"
             />
           </a>
           <a
@@ -147,7 +153,7 @@ export default function ContactSection() {
             <img
               src="/icons/icons8-instagram.svg"
               alt="Instagram"
-              className="w-7 h-7"
+              className="w-8 h-8"
             />
           </a>
           <a
@@ -155,7 +161,7 @@ export default function ContactSection() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="/icons/tiktok-1.svg" alt="TikTok" className="w-7 h-7" />
+            <img src="/icons/tiktok-1.svg" alt="TikTok" className="w-8 h-8" />
           </a>
           <a
             href="https://wa.me/31642478920"
@@ -165,7 +171,7 @@ export default function ContactSection() {
             <img
               src="/icons/whatsapp-social-media-svgrepo-com.svg"
               alt="WhatsApp"
-              className="w-7 h-7"
+              className="w-8 h-8"
             />
           </a>
           <a
@@ -176,7 +182,7 @@ export default function ContactSection() {
             <img
               src="/icons/whatsapp-social-media-svgrepo-com.svg"
               alt="WhatsApp"
-              className="w-7 h-7"
+              className="w-8 h-8"
             />
           </a>
           <a
@@ -187,7 +193,7 @@ export default function ContactSection() {
             <img
               src="/icons/whatsapp-social-media-svgrepo-com.svg"
               alt="WhatsApp"
-              className="w-7 h-7"
+              className="w-8 h-8"
             />
           </a>
           <a
@@ -195,7 +201,7 @@ export default function ContactSection() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="/icons/maps.svg" alt="Locatie" className="w-7 h-7" />
+            <img src="/icons/maps.svg" alt="Locatie" className="w-8 h-8" />
           </a>
         </div>
 

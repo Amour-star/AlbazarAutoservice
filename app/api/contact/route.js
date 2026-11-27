@@ -2,7 +2,18 @@
 import nodemailer from "nodemailer";
 
 export async function POST(req) {
-  const { name, email, message } = await req.json();
+  const body = await req.json().catch(() => ({}));
+  const esc = (v) =>
+    String(v ?? "")
+      .slice(0, 5000)
+      .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const name = esc(body.name);
+  const email = String(body.email ?? "").trim();
+  const message = esc(body.message).replace(/\n/g, "<br/>");
+
+  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return new Response(JSON.stringify({ success: false }), { status: 400 });
+  }
 
   const transporter = nodemailer.createTransport({
     service: "gmail", // or use your own SMTP server
@@ -19,7 +30,7 @@ export async function POST(req) {
     subject: "Nieuw contactbericht via AlbazarAuto.nl",
     html: `
     <p><strong>Naam:</strong> ${name}</p>
-    <p><strong>Email:</strong> ${email}</p>
+    <p><strong>Email:</strong> ${esc(email)}</p>
     <p><strong>Bericht:</strong><br/>${message}</p>
   `,
   });

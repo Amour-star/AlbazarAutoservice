@@ -1,21 +1,24 @@
 // app/layout.js
-"use client";
 import "./globals.css";
-import Navbar from "./components/Navbar";
-import { usePathname } from "next/navigation";
 import { LanguageProvider } from "./context/LanguageContext";
 
+export const metadata = {
+  title: "Albazar Autoservice Breda",
+  description: "Auto in- en verkoop, reparaties, APK, export en meer in Breda.",
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0f0f0f",
+};
+
 export default function RootLayout({ children }) {
-  const pathname = usePathname();
-  const showNavbar = !pathname.startsWith("/admin");
-
   return (
-    <html lang="en">
-      <body className="scroll-smooth bg-[#0f0f0f] text-white">
+    <html lang="nl">
+      <body suppressHydrationWarning className="bg-[#0f0f0f] text-white antialiased">
         <LanguageProvider>
-          {showNavbar && <Navbar />}
-
-          <main className={showNavbar ? "pt-16" : ""}>{children}</main>
+          <main>{children}</main>
         </LanguageProvider>
       </body>
     </html>

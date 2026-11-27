@@ -1,132 +1,244 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSwipeable } from "react-swipeable";
+import { AnimatePresence, motion } from "framer-motion";
+import { FaWhatsapp } from "react-icons/fa";
 import {
   HiOutlineChevronLeft,
   HiOutlineChevronRight,
   HiOutlineX,
+  HiOutlinePhone,
+  HiOutlineArrowsExpand,
 } from "react-icons/hi";
+import ImageViewer from "./ImageViewer";
+
+const PHONE = "+31642478920";
+
+const formatPrice = (p) => {
+  const n = parseInt(String(p ?? "").replace(/[^\d]/g, ""), 10);
+  return Number.isFinite(n) ? `€${n.toLocaleString("nl-NL")}` : p ? `€${p}` : "";
+};
+const formatKm = (k) => {
+  const n = parseInt(String(k ?? "").replace(/[^\d]/g, ""), 10);
+  return Number.isFinite(n) ? `${n.toLocaleString("nl-NL")} km` : k;
+};
 
 export default function CarModal({ car, onClose }) {
-  const images =
-    Array.isArray(car.images) && car.images.length > 0
-      ? car.images
-      : ["/placeholder.jpg"];
+  const images = useMemo(
+    () => (Array.isArray(car.images) && car.images.length > 0 ? car.images : ["/placeholder.jpg"]),
+    [car.images]
+  );
   const [current, setCurrent] = useState(0);
+  const [dir, setDir] = useState(0);
+  const [viewerOpen, setViewerOpen] = useState(false);
 
-  const goTo = (index) => setCurrent((c) => (index + images.length) % images.length);
-
-  const swipeHandlers = useSwipeable({
+  const heroSwipe = useSwipeable({
     onSwipedLeft: () => goTo(current + 1),
     onSwipedRight: () => goTo(current - 1),
+    onTap: () => setViewerOpen(true),
+    preventScrollOnSwipe: false,
     trackMouse: true,
-    preventScrollOnSwipe: true,
+    delta: 30,
   });
 
-  return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center px-4 py-6">
-      <div className="relative w-full max-w-5xl max-h-[95vh] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#0c0c0c] to-[#111] shadow-2xl text-white">
+  const goTo = (i) => {
+    const next = (i + images.length) % images.length;
+    setDir(next > current || (current === images.length - 1 && next === 0) ? 1 : -1);
+    setCurrent(next);
+  };
+
+  // scroll lock + Esc (viewer handles its own Esc first, in capture phase)
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (viewerOpen) return;
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") goTo(current + 1);
+      if (e.key === "ArrowLeft") goTo(current - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewerOpen, current, onClose]);
+
+  const whatsapp = `https://wa.me/${PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(
+    `Hallo, ik ben geïnteresseerd in deze auto: ${car.title}`
+  )}`;
+
+  const specs = [
+    ["Merk", car.brand],
+    ["Model", car.model],
+    ["Bouwjaar", car.year],
+    ["Brandstof", car.fuel],
+    ["Transmissie", car.transmission],
+    ["Kilometers", formatKm(car.kilometer)],
+    ["Kleur", car.color],
+    ["Deuren", car.doors],
+    ["PK", car.horsepower],
+    ["VIN", car.vin],
+  ].filter(([, v]) => v);
+
+  return createPortal(
+    <motion.div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+    >
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={car.title}
+        onClick={(e) => e.stopPropagation()}
+        initial={{ y: "100%", opacity: 0.6 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: "100%", opacity: 0 }}
+        transition={{ type: "spring", stiffness: 300, damping: 34 }}
+        className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#0e0e0e] text-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl"
+      >
         <button
           onClick={onClose}
           aria-label="Sluit venster"
-          className="absolute top-4 right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-xl text-white transition hover:bg-white/20"
+          className="absolute right-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-2xl backdrop-blur transition hover:bg-black/80 active:scale-90"
         >
           <HiOutlineX />
         </button>
 
-        <div className="relative bg-black" {...swipeHandlers}>
-          <div className="relative aspect-video w-full overflow-hidden">
-            <img
-              src={images[current]}
-              alt={`${car.title} foto ${current + 1}`}
-              className="h-full w-full object-contain bg-black/80"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-          </div>
+        <div className="overflow-y-auto overscroll-contain">
+          {/* gallery */}
+          <div className="relative bg-black">
+            <div
+              {...heroSwipe}
+              className="relative aspect-[4/3] w-full cursor-zoom-in overflow-hidden sm:aspect-video"
+            >
+              <AnimatePresence initial={false} custom={dir} mode="popLayout">
+                <motion.img
+                  key={current}
+                  custom={dir}
+                  src={images[current]}
+                  alt={`${car.title} foto ${current + 1}`}
+                  variants={{
+                    enter: (d) => ({ x: d > 0 ? "30%" : "-30%", opacity: 0 }),
+                    center: { x: 0, opacity: 1 },
+                    exit: (d) => ({ x: d > 0 ? "-30%" : "30%", opacity: 0 }),
+                  }}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full object-contain"
+                />
+              </AnimatePresence>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
 
-          {images.length > 1 && (
-            <>
               <button
-                onClick={() => goTo(current - 1)}
-                aria-label="Vorige foto"
-                className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/15 backdrop-blur p-3 text-white transition hover:bg-white/25"
+                onClick={(e) => { e.stopPropagation(); setViewerOpen(true); }}
+                aria-label="Open fotoviewer"
+                className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium backdrop-blur transition hover:bg-black/80"
               >
-                <HiOutlineChevronLeft className="h-6 w-6" />
+                <HiOutlineArrowsExpand /> {current + 1}/{images.length}
               </button>
-              <button
-                onClick={() => goTo(current + 1)}
-                aria-label="Volgende foto"
-                className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/15 backdrop-blur p-3 text-white transition hover:bg-white/25"
-              >
-                <HiOutlineChevronRight className="h-6 w-6" />
-              </button>
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2">
-                {images.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => goTo(index)}
-                    className={`h-2 w-8 rounded-full transition ${index === current ? "bg-yellow-400" : "bg-white/30"}`}
-                    aria-label={`Ga naar foto ${index + 1}`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-
-          <div className="absolute bottom-4 left-4 flex gap-2 text-xs font-semibold uppercase tracking-wide">
-            {car.brand && (
-              <span className="rounded-full bg-white/15 px-3 py-1 backdrop-blur">{car.brand}</span>
-            )}
-            {car.year && (
-              <span className="rounded-full bg-yellow-500 text-black px-3 py-1 shadow">{car.year}</span>
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-6 p-6 sm:grid-cols-[1.4fr_1fr] overflow-y-auto max-h-[50vh] sm:max-h-[55vh]">
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="text-2xl font-semibold text-yellow-400 leading-tight">{car.title}</h2>
-              <span className="rounded-lg bg-emerald-500/15 px-4 py-2 text-emerald-300 font-semibold border border-emerald-500/30">
-                €{car.price}
-              </span>
             </div>
-            <p className="text-sm text-gray-200 leading-relaxed whitespace-pre-line">
-              {car.description || "Geen beschrijving beschikbaar."}
-            </p>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3 text-sm text-gray-200">
-            <Detail label="Merk" value={car.brand} />
-            <Detail label="Model" value={car.model} />
-            <Detail label="Bouwjaar" value={car.year} />
-            <Detail label="Brandstof" value={car.fuel} />
-            <Detail label="Transmissie" value={car.transmission} />
-            <Detail label="Kilometers" value={car.kilometer} />
-            <Detail label="Kleur" value={car.color} />
-            <Detail label="Deuren" value={car.doors} />
-            <Detail label="PK" value={car.horsepower} />
-            <Detail label="VIN" value={car.vin} />
-            <Detail label="Prijs" value={car.price && `€${car.price}`} />
-            {car.options && (
-              <div className="col-span-2 rounded-lg bg-white/5 px-3 py-2 border border-white/10 text-sm">
-                <p className="text-xs uppercase text-gray-400">Opties</p>
-                <p className="text-gray-100">{car.options}</p>
-              </div>
+            {images.length > 1 && (
+              <>
+                <button
+                  onClick={() => goTo(current - 1)}
+                  aria-label="Vorige foto"
+                  className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/50 p-2.5 backdrop-blur transition hover:bg-black/75 active:scale-90 sm:block"
+                >
+                  <HiOutlineChevronLeft className="h-6 w-6" />
+                </button>
+                <button
+                  onClick={() => goTo(current + 1)}
+                  aria-label="Volgende foto"
+                  className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/50 p-2.5 backdrop-blur transition hover:bg-black/75 active:scale-90 sm:block"
+                >
+                  <HiOutlineChevronRight className="h-6 w-6" />
+                </button>
+
+                <div className="flex gap-2 overflow-x-auto bg-black px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {images.map((src, i) => (
+                    <button
+                      key={i}
+                      onClick={() => goTo(i)}
+                      aria-label={`Foto ${i + 1}`}
+                      className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                        i === current ? "border-yellow-400" : "border-transparent opacity-55 hover:opacity-100"
+                      }`}
+                    >
+                      <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
           </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
-function Detail({ label, value }) {
-  if (!value) return null;
-  return (
-    <div className="rounded-lg border border-white/5 bg-white/5 px-3 py-2">
-      <p className="text-xs uppercase tracking-wide text-gray-400">{label}</p>
-      <p className="text-sm text-white font-semibold">{value}</p>
-    </div>
+          {/* details */}
+          <motion.div
+            className="grid gap-6 p-5 sm:grid-cols-[1.2fr_1fr] sm:p-6"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15, duration: 0.35 }}
+          >
+            <div className="space-y-3">
+              <h2 className="text-2xl font-semibold leading-tight text-yellow-400">{car.title}</h2>
+              <p className="text-2xl font-bold text-emerald-300">{formatPrice(car.price)}</p>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-gray-200">
+                {car.description || "Geen beschrijving beschikbaar."}
+              </p>
+              {car.options && (
+                <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+                  <p className="text-xs uppercase text-gray-400">Opties</p>
+                  <p className="text-sm text-gray-100">{car.options}</p>
+                </div>
+              )}
+            </div>
+
+            <dl className="grid grid-cols-2 content-start gap-2.5">
+              {specs.map(([label, value]) => (
+                <div key={label} className="rounded-lg border border-white/5 bg-white/5 px-3 py-2">
+                  <dt className="text-[11px] uppercase tracking-wide text-gray-400">{label}</dt>
+                  <dd className="break-words text-sm font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </motion.div>
+        </div>
+
+        {/* sticky CTA */}
+        <div className="grid grid-cols-2 gap-3 border-t border-white/10 bg-[#0e0e0e] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <a
+            href={`tel:${PHONE}`}
+            className="flex items-center justify-center gap-2 rounded-xl border border-yellow-500/40 bg-yellow-400/10 py-3 font-semibold text-yellow-300 transition active:scale-95"
+          >
+            <HiOutlinePhone className="text-lg" /> Bel ons
+          </a>
+          <a
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 font-semibold text-white transition active:scale-95 hover:bg-emerald-600"
+          >
+            <FaWhatsapp className="text-lg" /> WhatsApp
+          </a>
+        </div>
+      </motion.div>
+
+      <AnimatePresence>
+        {viewerOpen && (
+          <ImageViewer images={images} startIndex={current} title={car.title} onClose={() => setViewerOpen(false)} />
+        )}
+      </AnimatePresence>
+    </motion.div>,
+    document.body
   );
 }
