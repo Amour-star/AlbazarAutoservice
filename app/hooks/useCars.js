@@ -12,54 +12,58 @@ import { db } from "../lib/firebase";
 export function useCars() {
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const loadCars = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const snapshot = await getDocs(collection(db, "cars"));
-      const carList = snapshot.docs.map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data,
-          images: Array.isArray(data.images) ? data.images : [],
-        };
-      });
-      setCars(carList);
+      setCars(
+        snapshot.docs.map((d) => {
+          const data = d.data();
+          return { id: d.id, ...data, images: Array.isArray(data.images) ? data.images : [] };
+        })
+      );
     } catch (err) {
       console.error("Error loading cars from Firebase:", err);
+      setError(err);
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const saveCar = async (form, editIndex = null) => {
-    if (!form.title) throw new Error("Car title is required");
+  // Saves by document id (never by list index, so filtering/sorting is safe).
+  const saveCar = useCallback(
+    async (form, id = null) => {
+      const { id: _ignored, ...rest } = form;
+      const title = (rest.title || `${rest.brand || ""} ${rest.model || ""}`).trim();
+      if (!title) throw new Error("Vul een titel of merk en model in.");
 
-    if (editIndex !== null && cars[editIndex]?.id) {
-      const carId = cars[editIndex].id;
-      await updateDoc(doc(db, "cars", carId), form);
-    } else {
-      await addDoc(collection(db, "cars"), form);
-    }
+      const data = {
+        ...rest,
+        title,
+        images: Array.isArray(rest.images) ? rest.images : [],
+        updatedAt: Date.now(),
+      };
 
-    await loadCars(); // refresh after save
-  };
+      if (id) {
+        await updateDoc(doc(db, "cars", id), data);
+      } else {
+        await addDoc(collection(db, "cars"), { ...data, createdAt: Date.now() });
+      }
+      await loadCars();
+    },
+    [loadCars]
+  );
 
-  const deleteCar = async (id) => {
-    try {
+  const deleteCar = useCallback(
+    async (id) => {
       await deleteDoc(doc(db, "cars", id));
-      await loadCars(); // refresh after delete
-    } catch (err) {
-      console.error("Error deleting car:", err);
-    }
-  };
+      await loadCars();
+    },
+    [loadCars]
+  );
 
-  return {
-    cars,
-    loading,
-    loadCars,
-    saveCar,
-    deleteCar,
-  };
+  return { cars, loading, error, loadCars, saveCar, deleteCar };
 }
