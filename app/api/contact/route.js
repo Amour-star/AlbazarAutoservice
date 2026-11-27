@@ -18,13 +18,13 @@ export async function POST(req) {
   const transporter = nodemailer.createTransport({
     service: "gmail", // or use your own SMTP server
     auth: {
-      user: process.env.SMTP_USER, // your SMTP user
-      pass: process.env.SMTP_PASS, // your SMTP password
+      user: (process.env.SMTP_USER || process.env.EMAIL_USER), // your SMTP user
+      pass: (process.env.SMTP_PASS || process.env.EMAIL_PASS), // your SMTP password
     },
   });
 
   await transporter.sendMail({
-    from: `"Albazar Auto Contact" <${process.env.SMTP_USER}>`,
+    from: `"Albazar Auto Contact" <${(process.env.SMTP_USER || process.env.EMAIL_USER)}>`,
     to: "info@albazarauto.nl",
     replyTo: email, // ✅ So you can hit "Reply" in your inbox
     subject: "Nieuw contactbericht via AlbazarAuto.nl",
