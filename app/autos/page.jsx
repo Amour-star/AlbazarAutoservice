@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "../components/Breadcrumbs";
 import InventoryBrowser from "../components/InventoryBrowser";
+import FinancingCalculator from "../components/FinancingCalculator";
 import { fetchInventoryCars } from "../lib/carsServer";
 import { SITE_URL } from "../lib/businessInfo";
 
@@ -59,6 +60,12 @@ export default async function AutosPage() {
       <section className="bg-white py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <InventoryBrowser initialCars={cars} />
+        </div>
+      </section>
+
+      <section className="border-t border-neutral-200 bg-[#f4f5f7] py-14 lg:py-16">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <FinancingCalculator editablePrice />
         </div>
       </section>
     </div>

@@ -7,6 +7,8 @@ import {
 } from "../../lib/leadValidation";
 import { sendBusinessEmail } from "../../lib/mailer";
 
+export const runtime = "nodejs";
+
 function getClientIp(req) {
   return (
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||

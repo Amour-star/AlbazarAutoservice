@@ -1,8 +1,19 @@
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  process.env.APP_URL ||
-  "https://www.albazarauto.nl"
-).replace(/\/+$/, "");
+const DEFAULT_SITE_URL = "https://www.albazarauto.nl";
+
+function normalizeSiteUrl(raw) {
+  const value = typeof raw === "string" ? raw.trim() : "";
+  if (!value) return DEFAULT_SITE_URL;
+  const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    return new URL(withScheme).origin;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+}
+
+export const SITE_URL = normalizeSiteUrl(
+  process.env.NEXT_PUBLIC_SITE_URL || process.env.APP_URL
+);
 
 export const BUSINESS = {
   name: "Albazar Autoservice",
@@ -68,7 +79,7 @@ export const BUSINESS = {
       "https://www.instagram.com/albazar_auto_service?igsh=MTY5NzdoaWNtczNpbw%3D%3D&utm_source=qr",
     tiktok: "https://www.tiktok.com/@albazar.auto?_t=ZN-8vq4wGs2InW&_r=1",
   },
-  rdwLogo: "/images/Logo-RDW480.png.webp",
+  rdwLogo: "/assets/aistudio/image_b51d0d7d.png",
   logo: "/logo.jpg",
   attribution: {
     prefix: "Website door",

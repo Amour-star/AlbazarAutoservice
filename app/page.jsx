@@ -35,64 +35,80 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c0e] via-transparent to-[#0b0c0e]/30" />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
-          <div className="max-w-2xl">
-            <p className="text-sm font-medium text-neutral-300">
-              Albazar Autoservice · Hazeldonk 6297, Breda
-            </p>
-            <h1 className="mt-3 font-display text-[clamp(2.25rem,4.4vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-white">
-              Uw betrouwbare autobedrijf in Breda
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
-              Al jaren uw adres in Breda voor gecontroleerde occasions,
-              vakkundig onderhoud, professioneel schadeherstel, car detailing en
-              RDW-erkende import, export en autotransport.
-            </p>
+        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
+          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-sm font-medium text-neutral-300">
+                Albazar Autoservice · Hazeldonk 6297, Breda
+              </p>
+              <h1 className="mt-3 font-display text-[clamp(2.25rem,4.4vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-white">
+                Uw betrouwbare autobedrijf in Breda
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
+                Al jaren uw adres in Breda voor gecontroleerde occasions,
+                vakkundig onderhoud, professioneel schadeherstel, car detailing en
+                RDW-erkende import, export en autotransport.
+              </p>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link
-                href="/autos"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#b91c1c] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#991b1b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                Bekijk onze auto&apos;s
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/afspraak"
-                className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-md border border-white/25 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15"
-              >
-                Afspraak maken
-              </Link>
+              {/* Primary & Secondary CTAs */}
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link
+                  href="/autos"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#b91c1c] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#991b1b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  Bekijk onze auto&apos;s
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/afspraak"
+                  className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-md border border-white/25 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15"
+                >
+                  Afspraak maken
+                </Link>
+              </div>
+
+              {/* Direct Contact & WhatsApp strip */}
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/15 pt-6 text-sm text-neutral-300">
+                <a
+                  href={`tel:${BUSINESS.primaryPhoneTel}`}
+                  className="inline-flex items-center gap-2 font-medium text-white transition-colors hover:text-neutral-200 tabular-nums"
+                >
+                  <Phone className="h-4 w-4 text-neutral-400" aria-hidden="true" />
+                  {BUSINESS.primaryPhoneDisplay}
+                </a>
+                <a
+                  href={buildWhatsAppUrl(
+                    "Hallo Albazar Autoservice, ik heb een vraag via de website."
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-medium text-white transition-colors hover:text-neutral-200"
+                >
+                  <FaWhatsapp
+                    className="h-4 w-4 text-[#25D366]"
+                    aria-hidden="true"
+                  />
+                  Direct via WhatsApp
+                </a>
+                <span className="inline-flex items-center gap-2 text-neutral-400 tabular-nums">
+                  <Clock className="h-4 w-4" aria-hidden="true" />
+                  {BUSINESS.openingHoursDisplay}
+                </span>
+              </div>
             </div>
 
-            {/* Direct Contact & WhatsApp strip */}
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/15 pt-6 text-sm text-neutral-300">
-              <a
-                href={`tel:${BUSINESS.primaryPhoneTel}`}
-                className="inline-flex items-center gap-2 font-medium text-white transition-colors hover:text-neutral-200 tabular-nums"
-              >
-                <Phone className="h-4 w-4 text-neutral-400" aria-hidden="true" />
-                {BUSINESS.primaryPhoneDisplay}
-              </a>
-              <a
-                href={buildWhatsAppUrl(
-                  "Hallo Albazar Autoservice, ik heb een vraag via de website."
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-medium text-white transition-colors hover:text-neutral-200"
-              >
-                <FaWhatsapp
-                  className="h-4 w-4 text-[#25D366]"
-                  aria-hidden="true"
+            {/* Official RDW Erkend Plaque seamlessly framed into the Hero */}
+            <div className="w-fit self-start rounded-xl border border-white/15 bg-[#0b0c0e]/75 p-2.5 shadow-2xl backdrop-blur-md lg:self-end">
+              <div className="overflow-hidden rounded-lg bg-white">
+                <img
+                  src="/assets/aistudio/image_b51d0d7d.png"
+                  alt="RDW Erkend autobedrijf Albazar Autoservice Breda"
+                  className="h-auto w-44 object-contain sm:w-52 lg:w-60"
                 />
-                Direct via WhatsApp
-              </a>
-              <span className="inline-flex items-center gap-2 text-neutral-400 tabular-nums">
-                <Clock className="h-4 w-4" aria-hidden="true" />
-                {BUSINESS.openingHoursDisplay}
-              </span>
+              </div>
+              <p className="mt-2 px-1 text-center text-[11px] font-medium tracking-wide text-neutral-300">
+                Officieel RDW-erkend bedrijf · Breda
+              </p>
             </div>
           </div>
         </div>

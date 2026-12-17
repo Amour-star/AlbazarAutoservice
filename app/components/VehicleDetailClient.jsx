@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  Calculator,
   Calendar,
   Car,
   ChevronLeft,
@@ -13,7 +14,18 @@ import {
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import ImageViewer from "./ImageViewer";
-import { formatKilometer, formatPrice } from "../lib/carHelpers";
+import FinancingCalculator from "./FinancingCalculator";
+import {
+  formatKilometer,
+  formatPrice,
+  parseNumeric,
+} from "../lib/carHelpers";
+import {
+  FINANCING_MODES,
+  calculateFinancing,
+  formatEuro,
+  getDefaultDownPayment,
+} from "../lib/financingCalculator";
 import { BUSINESS, buildWhatsAppUrl } from "../lib/businessInfo";
 
 export default function VehicleDetailClient({ car }) {
@@ -38,6 +50,17 @@ export default function VehicleDetailClient({ car }) {
     ["Vermogen", car.horsepower ? `${car.horsepower} pk` : ""],
     ["Chassisnummer (VIN)", car.vin],
   ].filter(([, value]) => Boolean(value));
+
+  const numericPrice = parseNumeric(car.price);
+  const startingEstimate =
+    numericPrice > 0
+      ? calculateFinancing({
+          vehiclePrice: numericPrice,
+          downPayment: getDefaultDownPayment(numericPrice),
+          termMonths: 60,
+          mode: FINANCING_MODES.LOAN,
+        })
+      : null;
 
   const whatsappUrl = buildWhatsAppUrl(
     `Hallo Albazar Autoservice, ik ben geïnteresseerd in de ${car.title} (${formatPrice(
@@ -170,6 +193,12 @@ export default function VehicleDetailClient({ car }) {
             </div>
           )}
         </div>
+
+        {/* Interactive Loan & Financial Lease Calculator */}
+        <FinancingCalculator
+          vehiclePrice={numericPrice}
+          vehicleTitle={car.title}
+        />
       </div>
 
       {/* Right: Contiguous Purchase / Inquiry Module (Sticky on Desktop) */}
@@ -183,6 +212,16 @@ export default function VehicleDetailClient({ car }) {
         <p className="mt-3 font-display text-3xl font-bold text-[#111317] tabular-nums">
           {formatPrice(car.price)}
         </p>
+
+        <a
+          href="#financiering"
+          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#b91c1c] hover:underline tabular-nums"
+        >
+          <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+          {startingEstimate
+            ? `Of vanaf ca. ${formatEuro(startingEstimate.monthlyPayment)} p/m · Bereken financiering`
+            : "Bereken financiering of lease"}
+        </a>
 
         <p className="mt-2 text-xs text-[#525866] tabular-nums">
           {[car.year, formatKilometer(car.kilometer), car.fuel, car.transmission]

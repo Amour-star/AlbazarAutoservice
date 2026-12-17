@@ -9,6 +9,8 @@ import {
 } from "firebase/firestore";
 import crypto from "crypto";
 
+export const runtime = "nodejs";
+
 function isAuthorized(request) {
   const expected = process.env.ADMIN_API_SECRET;
   if (!expected) return false;
