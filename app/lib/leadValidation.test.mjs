@@ -7,6 +7,7 @@ import {
   validateSellCarPayload,
   detectImageMagicBytes,
   validateUploadedImages,
+  isValidEmail,
   isHoneypotTriggered,
   escapeHtml,
 } from "./leadValidation.js";
@@ -234,4 +235,13 @@ test("business info preserves verified numbers and alhafid.de attribution withou
   assert.equal(BUSINESS.attribution.url, "https://alhafid.de/");
   const wa = buildWhatsAppUrl("Hallo test");
   assert.ok(wa.startsWith("https://wa.me/31642478920?text="));
+});
+
+test("email validation blocks RFC 5322 comments, angle brackets, quotes, and newlines", () => {
+  assert.equal(isValidEmail("klant@albazarauto.nl"), true);
+  assert.equal(isValidEmail("attacker@evil.com (comment) @albazarauto.nl"), false);
+  assert.equal(isValidEmail('"a>b"@evil.com'), false);
+  assert.equal(isValidEmail("<admin@evil.com>"), false);
+  assert.equal(isValidEmail("a@b.nl;evil@evil.com"), false);
+  assert.equal(isValidEmail("user@example.nl\r\nBcc: victim@example.nl"), false);
 });

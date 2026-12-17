@@ -34,7 +34,8 @@ export function cleanText(value, maxLen = 300) {
 
 export function isValidEmail(email) {
   const s = String(email ?? "").trim();
-  return s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+  if (s.length > 254 || /[<>()[\]\\,;:"\s]/.test(s)) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 }
 
 export function isValidPhone(phone) {

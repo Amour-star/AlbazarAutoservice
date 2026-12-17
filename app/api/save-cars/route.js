@@ -16,8 +16,11 @@ function isAuthorized(request) {
   if (!expected) return false;
   const header = request.headers.get("authorization") || "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  if (!token || token.length !== expected.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected));
+  if (!token) return false;
+  const tokenBuf = Buffer.from(token, "utf8");
+  const expectedBuf = Buffer.from(expected, "utf8");
+  if (tokenBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(tokenBuf, expectedBuf);
 }
 
 export async function POST(request) {

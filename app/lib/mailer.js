@@ -22,13 +22,23 @@ function createTransporter() {
       port,
       secure,
       auth: { user, pass },
+      disableFileAccess: true,
+      disableUrlAccess: true,
     });
   }
 
   return nodemailer.createTransport({
     service: "gmail",
     auth: { user, pass },
+    disableFileAccess: true,
+    disableUrlAccess: true,
   });
+}
+
+function stripHeaderNewlines(value) {
+  return String(value ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .trim();
 }
 
 export function generateReferenceId(prefix = "ALB") {
@@ -46,6 +56,8 @@ export async function sendBusinessEmail({
   const referenceId = generateReferenceId(referencePrefix);
   const toAddress = process.env.CONTACT_TO_EMAIL || BUSINESS.email;
   const fromUser = process.env.SMTP_USER || process.env.EMAIL_USER;
+  const safeSubject = stripHeaderNewlines(subject);
+  const safeReplyTo = replyTo ? stripHeaderNewlines(replyTo) : undefined;
 
   if (!isSmtpConfigured()) {
     console.info(
@@ -62,8 +74,8 @@ export async function sendBusinessEmail({
   await transporter.sendMail({
     from: `"${BUSINESS.name}" <${fromUser}>`,
     to: toAddress,
-    replyTo: replyTo || undefined,
-    subject: `[${referenceId}] ${subject}`,
+    replyTo: safeReplyTo,
+    subject: `[${referenceId}] ${safeSubject}`,
     html,
     attachments: attachments.map((file) => ({
       filename: file.filename,
