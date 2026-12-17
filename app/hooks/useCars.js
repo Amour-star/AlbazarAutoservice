@@ -15,6 +15,11 @@ export function useCars() {
   const [error, setError] = useState(null);
 
   const loadCars = useCallback(async () => {
+    if (!db) {
+      setCars([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setError(null);
@@ -36,6 +41,9 @@ export function useCars() {
   // Saves by document id (never by list index, so filtering/sorting is safe).
   const saveCar = useCallback(
     async (form, id = null) => {
+      if (!db) {
+        throw new Error("Firebase is nog niet geconfigureerd in deze omgeving.");
+      }
       const { id: _ignored, ...rest } = form;
       const title = (rest.title || `${rest.brand || ""} ${rest.model || ""}`).trim();
       if (!title) throw new Error("Vul een titel of merk en model in.");
@@ -59,6 +67,9 @@ export function useCars() {
 
   const deleteCar = useCallback(
     async (id) => {
+      if (!db) {
+        throw new Error("Firebase is nog niet geconfigureerd in deze omgeving.");
+      }
       await deleteDoc(doc(db, "cars", id));
       await loadCars();
     },

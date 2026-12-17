@@ -1,39 +1,87 @@
-// app/api/contact/route.js
-import nodemailer from "nodemailer";
+import { NextResponse } from "next/server";
+import {
+  checkRateLimit,
+  escapeHtml,
+  isHoneypotTriggered,
+  validateContactPayload,
+} from "../../lib/leadValidation";
+import { sendBusinessEmail } from "../../lib/mailer";
+
+function getClientIp(req) {
+  return (
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "local"
+  );
+}
 
 export async function POST(req) {
-  const body = await req.json().catch(() => ({}));
-  const esc = (v) =>
-    String(v ?? "")
-      .slice(0, 5000)
-      .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const name = esc(body.name);
-  const email = String(body.email ?? "").trim();
-  const message = esc(body.message).replace(/\n/g, "<br/>");
+  try {
+    const rate = checkRateLimit(getClientIp(req), "contact", 10, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Te veel aanvragen achter elkaar. Probeer het over een minuut opnieuw.",
+        },
+        { status: 429 }
+      );
+    }
 
-  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return new Response(JSON.stringify({ success: false }), { status: 400 });
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, error: "Ongeldig verzoek." },
+        { status: 400 }
+      );
+    }
+
+    if (isHoneypotTriggered(body)) {
+      return NextResponse.json({ success: true, referenceId: "ALB-OK" });
+    }
+
+    const result = validateContactPayload(body);
+    if (!result.valid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Controleer de ingevulde gegevens.",
+          errors: result.errors,
+        },
+        { status: 400 }
+      );
+    }
+
+    const { name, email, phone, subject, message } = result.data;
+    const mailResult = await sendBusinessEmail({
+      referencePrefix: "CNT",
+      subject: subject
+        ? `Contact via AlbazarAuto.nl: ${subject}`
+        : "Nieuw contactbericht via AlbazarAuto.nl",
+      replyTo: email,
+      html: `
+        <h2>Nieuw contactbericht via AlbazarAuto.nl</h2>
+        <p><strong>Naam:</strong> ${escapeHtml(name)}</p>
+        <p><strong>E-mail:</strong> ${escapeHtml(email)}</p>
+        ${phone ? `<p><strong>Telefoon:</strong> ${escapeHtml(phone)}</p>` : ""}
+        ${subject ? `<p><strong>Onderwerp:</strong> ${escapeHtml(subject)}</p>` : ""}
+        <p><strong>Bericht:</strong><br/>${escapeHtml(message).replace(/\n/g, "<br/>")}</p>
+      `,
+    });
+
+    return NextResponse.json({
+      success: true,
+      referenceId: mailResult.referenceId,
+      deliveryMode: mailResult.deliveryMode,
+    });
+  } catch (err) {
+    console.error("Contact API error:", err);
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Verzenden is niet gelukt. Neem gerust telefonisch of via WhatsApp contact op.",
+      },
+      { status: 500 }
+    );
   }
-
-  const transporter = nodemailer.createTransport({
-    service: "gmail", // or use your own SMTP server
-    auth: {
-      user: (process.env.SMTP_USER || process.env.EMAIL_USER), // your SMTP user
-      pass: (process.env.SMTP_PASS || process.env.EMAIL_PASS), // your SMTP password
-    },
-  });
-
-  await transporter.sendMail({
-    from: `"Albazar Auto Contact" <${(process.env.SMTP_USER || process.env.EMAIL_USER)}>`,
-    to: "info@albazarauto.nl",
-    replyTo: email, // ✅ So you can hit "Reply" in your inbox
-    subject: "Nieuw contactbericht via AlbazarAuto.nl",
-    html: `
-    <p><strong>Naam:</strong> ${name}</p>
-    <p><strong>Email:</strong> ${esc(email)}</p>
-    <p><strong>Bericht:</strong><br/>${message}</p>
-  `,
-  });
-
-  return new Response(JSON.stringify({ success: true }));
 }

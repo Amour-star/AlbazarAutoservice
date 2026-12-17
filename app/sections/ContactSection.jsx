@@ -206,17 +206,16 @@ export default function ContactSection() {
         </div>
 
         {/* Footer */}
-        <footer className="text-center mt-12 text-sm text-yellow-400">
-          © 2024{" "}
+        <footer className="text-center mt-12 text-sm text-neutral-400">
+          © {new Date().getFullYear()} Albazar Autoservice · Website door{" "}
           <a
-            href="https://kiwiit.de"
+            href="https://alhafid.de/"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline hover:text-yellow-300"
+            className="underline hover:text-white"
           >
-            Kiwi IT
+            alhafid.de
           </a>
-          . All rights reserved.
         </footer>
       </motion.div>
     </section>

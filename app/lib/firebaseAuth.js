@@ -14,6 +14,14 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export { signInWithEmailAndPassword, signOut, onAuthStateChanged };
+export const isAuthConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId
+);
+
+let auth = null;
+if (isAuthConfigured) {
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  auth = getAuth(app);
+}
+
+export { auth, signInWithEmailAndPassword, signOut, onAuthStateChanged };

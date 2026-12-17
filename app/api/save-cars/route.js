@@ -1,6 +1,5 @@
-// app/api/save-cars/route.js
 import { NextResponse } from "next/server";
-import { db } from "../../lib/firebase";
+import { db, isFirebaseConfigured } from "../../lib/firebase";
 import {
   collection,
   doc,
@@ -8,26 +7,53 @@ import {
   deleteDoc,
   getDocs,
 } from "firebase/firestore";
+import crypto from "crypto";
+
+function isAuthorized(request) {
+  const expected = process.env.ADMIN_API_SECRET;
+  if (!expected) return false;
+  const header = request.headers.get("authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!token || token.length !== expected.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected));
+}
 
 export async function POST(request) {
-  const cars = await request.json();
+  if (!isAuthorized(request)) {
+    return NextResponse.json(
+      { success: false, error: "Niet geautoriseerd." },
+      { status: 401 }
+    );
+  }
+
+  if (!isFirebaseConfigured || !db) {
+    return NextResponse.json(
+      { success: false, error: "Firebase niet geconfigureerd." },
+      { status: 503 }
+    );
+  }
+
+  const cars = await request.json().catch(() => null);
+  if (!Array.isArray(cars)) {
+    return NextResponse.json(
+      { success: false, error: "Ongeldige gegevens." },
+      { status: 400 }
+    );
+  }
 
   try {
     const carsCollection = collection(db, "cars");
-
-    // 1. Delete all existing cars
     const existing = await getDocs(carsCollection);
-    const deletePromises = existing.docs.map((docSnap) =>
-      deleteDoc(doc(db, "cars", docSnap.id))
+    await Promise.all(
+      existing.docs.map((docSnap) => deleteDoc(doc(db, "cars", docSnap.id)))
     );
-    await Promise.all(deletePromises);
 
-    // 2. Save new list
-    const savePromises = cars.map(async (car) => {
-      const newDoc = doc(collection(db, "cars"));
-      await setDoc(newDoc, car);
-    });
-    await Promise.all(savePromises);
+    await Promise.all(
+      cars.map(async (car) => {
+        const newDoc = doc(collection(db, "cars"));
+        await setDoc(newDoc, car);
+      })
+    );
 
     return NextResponse.json({ success: true });
   } catch (err) {

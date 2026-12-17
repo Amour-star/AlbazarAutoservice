@@ -22,6 +22,10 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!auth) {
+      setLoading(false);
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (u) => {
       setUser(u);
       setLoading(false);
@@ -30,6 +34,11 @@ export function useAuth() {
   }, []);
 
   const login = useCallback(async (email, password) => {
+    if (!auth) {
+      throw new Error(
+        "Firebase Authentication is nog niet geconfigureerd in deze omgeving."
+      );
+    }
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch (err) {
@@ -38,6 +47,7 @@ export function useAuth() {
   }, []);
 
   const logout = useCallback(async () => {
+    if (!auth) return;
     await signOut(auth);
   }, []);
 
